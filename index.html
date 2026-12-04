@@ -848,6 +848,15 @@ body.simulating-on-page #sessionSimulation {pointer-events:auto;opacity:1}
   #playersModal .modal-actions button { font-size: .9rem; }
 }
 #bulkModal .modal-actions{display:flex;gap:8px} #bulkModal .modal-actions button{flex:1} #bulkBankSearch{box-sizing:border-box;width:100%;margin:8px 0;padding:8px;background:#111827;color:white;border:1px solid #64748b;border-radius:6px} #bulkBankChoices{max-height:min(300px,38vh);overflow-y:auto;margin-top:6px} #bulkBankChoices label{display:flex;align-items:center;gap:10px;padding:5px 8px;min-height:30px;border-radius:6px;cursor:pointer} #bulkBankChoices label[hidden]{display:none} #bulkBankChoices label:has(input:checked){background:#164e3b} #bulkBankChoices input{appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid #94a3b8;border-radius:50%;background:#111827;display:inline-grid;place-content:center;cursor:pointer} #bulkBankChoices input:checked{background:#16a34a;border-color:#4ade80} #bulkBankChoices input:checked::after{content:'✓';color:white;font-size:14px;font-weight:bold} #bulkBankChoices input:focus-visible{outline:2px solid #38bdf8}
+
+#newPlayerGroupName, #groupBankSearch { display:block; min-height:44px; font-size:16px; padding:8px 12px; border:1px solid #64748b; border-radius:7px; }
+@media (min-width:600px) and (max-width:1400px) { #newPlayerGroupName, #groupBankSearch { width:70% !important; min-width:0; } }
+#groupBankChoices { overscroll-behavior:contain; max-height:min(240px, 28vh) !important; }
+
+#bulkModal .modal-actions {flex-wrap:wrap; align-items:stretch;}
+#bulkModal #bulkGroupOptions {flex:0 0 100%; margin:0!important; min-width:0;}
+#bulkModal #bulkSaveGroup {width:22px;height:22px;flex:none;}
+#bulkModal #bulkGroupName[hidden] {display:none!important;}
 </style>
 <style>
 .player-slot input.name-input { min-width:0; width:0; }
@@ -964,8 +973,8 @@ body > * { min-width:0; }
 @media(max-width:480px){#settingsModal .modal-actions {grid-template-columns:1fr 1fr;} #settingsModal .modal-actions .btn-start {grid-column:1/-1; grid-row:1;} #settingsModal .settings-footer {margin-left:-20px;margin-right:-20px;}}
 </style>
 <style>
-.session-title-bar .session-rename-btn {justify-self:end; min-height:32px; white-space:normal; text-align:center; background:#334155; color:white;}
-@media(max-width:600px){.session-title-bar .session-rename-btn{justify-self:center;}}
+.session-title-bar .session-gym-btn {justify-self:end; min-height:32px; white-space:normal; text-align:center; background:#334155; color:white;}
+@media(max-width:600px){.session-title-bar .session-gym-btn{justify-self:center;}}
 </style>
 <style>
 .court-card, .setting-item {min-width:0;}
@@ -1016,14 +1025,56 @@ body.pb-tablet-layout .court-card .player-line {line-height:1.12;overflow-wrap:a
 body.pb-tablet-layout .bottom-bar {gap:4px}
 body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
 </style><style>#resumeReviewBtn[hidden]{display:none!important;}</style>
+
+<style>
+#bulkModal > .modal{width:min(680px,calc(100vw - 20px));max-width:680px!important;border:1px solid #40536c;border-radius:18px;box-shadow:0 18px 65px #0008;}
+#bulkModal h2{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #334155;padding:16px 20px;}
+#bulkModal .bank-close{display:grid!important;place-items:center;width:44px;height:44px;padding:0!important;margin:0!important;background:#334155;border-radius:12px;}
+#bulkModal .bank-close svg{display:block;margin:auto;}
+#bulkModal .bank-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:sticky;top:0;background:#1e293b;padding:10px 0;z-index:2;margin:0!important;}
+#bulkModal .bank-tabs button{min-height:48px;white-space:normal;line-height:1.25;padding:8px!important;border-radius:10px;background:#334155;opacity:1!important;border:1px solid #475569;}
+#bulkModal[data-mode=import] #bulkImportMode,#bulkModal[data-mode=remove] #bulkRemoveMode,#bulkModal[data-mode=view] #bulkViewMode{background:#0369a1;border-color:#38bdf8;}
+#bulkModal .modal-desc{line-height:1.55;margin:8px 0 14px;}
+#bulkModal #bulkSingleImport,#bulkModal #bulkGroupOptions{background:#172235;border-color:#40536c!important;border-radius:12px!important;}
+#bulkModal input:not([type=checkbox]),#bulkModal textarea{border-radius:10px!important;border:1px solid #52657e!important;background:#0f172a;color:#f8fafc;font-size:16px;}
+#bulkModal .bank-count{font-weight:700;color:#bae6fd;background:#0c3349;border:1px solid #23516a;padding:12px;border-radius:10px;margin:8px 0 12px;}
+#bulkModal .bank-directory{max-height:40vh;overflow-y:auto;border:1px solid #40536c;border-radius:12px;background:#0f172a;padding:5px 12px;}
+#bulkModal .bank-person{padding:12px 8px;border-bottom:1px solid #334155;overflow-wrap:anywhere;}
+#bulkModal .bank-person:last-child{border-bottom:0;}
+#bulkModal .bank-person:nth-child(even){background:#172235;border-radius:6px;}
+#bulkModal .modal-actions button{border-radius:10px;}
+#bulkModal[data-mode=view] #bulkCancelButton{background:#334155;}
+@media(max-width:420px){#bulkModal .bank-tabs{grid-template-columns:1fr 1fr;}#bulkModal #bulkViewMode{grid-column:1/-1;}#bulkModal #bulkSingleImport .bank-row{flex-wrap:wrap;} }
+</style>
+<style>
+#gymExit{display:none;align-self:flex-end;background:#334155;color:white;border:1px solid #64748b;border-radius:8px;padding:7px 12px;font-size:.8rem;cursor:pointer;flex-shrink:0;}
+body.gym-view #gymExit{display:block;}
+body.gym-view .top-bar,body.gym-view #playerStatsSection{display:none!important;}
+body.gym-view #timerBox{padding:clamp(6px,1vh,14px);gap:4px;border:2px solid #ffffff80;}
+body.gym-view #clockDisplay{font-size:clamp(3.5rem,min(18vh,23vw),12rem);font-weight:900;line-height:1;letter-spacing:.015em;font-variant-numeric:tabular-nums;text-shadow:0 3px 8px #0008;align-self:center;text-align:center;white-space:nowrap;}
+body.gym-view #timerBox .round-nav button{min-height:38px;}
+body.gym-view .court-card .team-box{font-size:clamp(1rem,2.3vw,2rem);}
+body.gym-view .courts-grid{grid-auto-rows:minmax(min-content,1fr);}
+body.gym-view .court-card{height:auto;}
+body.gym-view #roundTitle{font-size:clamp(1rem,2vw,1.8rem);}
+@media(max-width:600px){body.gym-view #clockDisplay{font-size:clamp(3rem,min(16vh,22vw),6rem);}body.gym-view .court-card .team-box{font-size:clamp(1rem,4vw,1.3rem);}}
+@media(max-height:650px){body.gym-view #clockDisplay{font-size:clamp(2.8rem,min(15vh,22vw),6rem);}}
+
+.gym-buttons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px} #gymChronoExit,#gymChronoControls{display:none}
+body.gym-chrono #timerBox{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;box-sizing:border-box;z-index:9000;display:flex!important;flex-direction:column;justify-content:space-evenly;align-items:center;padding:clamp(8px,2vw,24px);border-radius:0;overflow:auto}
+body.gym-chrono #clockDisplay{font-size:clamp(3rem,min(31vw,44vh),30rem)!important;line-height:1;font-weight:900;white-space:nowrap;text-align:center;letter-spacing:0}
+body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap:wrap} body.gym-chrono #gymChronoControls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center} body.gym-chrono #gymChronoExit{display:inline-block;background:#1d4ed8;color:#fff;border:1px solid #93c5fd;box-shadow:0 2px 6px #0003} body.gym-chrono #gymChronoExit:hover{background:#1e40af} body.gym-chrono #gymChronoExit:focus-visible{outline:3px solid #fff;outline-offset:3px} body.gym-chrono .top-bar,body.gym-chrono #courtsGrid,body.gym-chrono .bottom-bar,body.gym-chrono #playerStatsSection{display:none!important}
+#gymChronoEnter[aria-pressed="true"]{background:#166534;color:white} @media(max-width:600px){.gym-buttons{justify-content:center}}
+</style>
 </head>
 <body>
+<button id="gymExit" type="button" onclick="setGymView(false)">↩ Affichage normal</button>
 
   <!-- BARRE SUPÉRIEURE -->
   <div class="top-bar">
     <div class="session-title-bar"><span class="app-brand">🏓 CHRONO PICKLEBALL</span>
       <span id="sessionCustomTitle" class="session-title-text">Chrono Pickleball</span>
-      <button type="button" class="title-edit-btn session-rename-btn" onclick="openTitleDialog()" aria-label="Renommer la séance">✏️ Renommer la séance</button>
+      <div class="gym-buttons"><button type="button" id="gymEnter" class="title-edit-btn session-gym-btn" onclick="setGymView(true)" aria-label="Mode gymnase">▣ Mode gymnase</button><button type="button" id="gymChronoEnter" class="title-edit-btn session-gym-btn" onclick="setGymChrono(!gymChronoEnabled)" aria-pressed="false">Gymnase – Chrono seulement</button></div>
 
     </div>
     <div class="format-group">
@@ -1047,7 +1098,7 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
       <details class="options-menu" id="displayOptions"><summary>⚙ Options</summary><div class="options-panel">
       <span class="mode-switch" role="group" aria-label="Mode de jeu"><button id="withTimerBtn" class="mode-choice is-active" onclick="setMixMode(false)" aria-pressed="true">⏱ Avec chronomètre</button><button id="mixOnlyBtn" class="mode-choice" onclick="setMixMode(true)" aria-pressed="false">🔀 Sans chronomètre</button></span>
       <button class="btn-settings" onclick="openSessionSimulation()" title="Prévisualiser toutes les rondes en une minute sans modifier la séance">⏩ Simulation 1 min</button>
-      <button class="btn-beep" onclick="testBeep()">🔊 Test Bip</button>
+      <button class="btn-beep" onclick="testBeep()">🔊 Test bips et sirène</button>
       <button class="btn-fs" id="fsBtn" onclick="toggleFullScreen()">⛶ Plein écran</button>
       
       </div></details>
@@ -1055,20 +1106,6 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
   </div>
 
   <dialog id="liveRosterDialog" style="background:#1e293b;color:white;border:1px solid #38bdf8;border-radius:12px;padding:20px;width:min(440px,90vw)"><h2 id="liveRosterTitle"></h2><label id="liveRosterLabel" for="liveRosterSelect">Joueur</label><select id="liveRosterSelect" style="display:block;width:100%;margin:10px 0" onchange="document.getElementById('liveRosterName').hidden=this.value!=='__new__'"></select><details id="liveDepartChoices" hidden style="margin:10px 0;border:1px solid #64748b;border-radius:8px;padding:8px"><summary id="liveDepartSummary" style="cursor:pointer">Choisir les joueurs</summary><input id="liveRosterSearch" type="search" aria-label="Rechercher un joueur" placeholder="Rechercher un joueur…" oninput="filterLiveRoster()"><div id="liveDepartList" style="max-height:240px;overflow-y:auto;margin-top:8px"></div></details><input id="liveRosterName" hidden placeholder="Nom du nouveau joueur" style="width:100%"><p id="liveRosterInfo"></p><label id="liveImmediateLabel" hidden><input type="checkbox" id="liveImmediate"> Départ immédiat (remplacement si possible)</label><p id="liveRosterActions"><button id="liveRosterConfirm" class="btn-start" onclick="confirmLiveRoster()">Confirmer</button><button style="background:#dc2626;color:white" onclick="document.getElementById('liveRosterDialog').close()">Annuler</button></p></dialog>
-<!-- Boîte de dialogue du titre -->
-  <div id="titleDialog" class="modal-backdrop" style="display:none; z-index:10000;" role="dialog" aria-modal="true" aria-labelledby="titleDialogHeading" onclick="if(event.target===this)closeTitleDialog()">
-    <div class="modal" style="max-width:440px;width:100%;">
-      <h2 id="titleDialogHeading">✏️ Titre de la séance</h2>
-      <label for="sessionTitleInput" style="display:block;margin:16px 0 8px;">Titre affiché en haut de la séance</label>
-      <input id="sessionTitleInput" class="title-dialog-input" type="text" maxlength="90" placeholder="Ex. Pickleball du mercredi" onkeydown="if(event.key==='Enter')saveTitleDialog();if(event.key==='Escape')closeTitleDialog();">
-      <div class="modal-actions" style="margin-top:16px;">
-        <button type="button" style="background:#475569;" onclick="closeTitleDialog()">Annuler</button>
-        <button type="button" class="btn-start" onclick="saveTitleDialog()">✔ Enregistrer</button>
-      </div>
-    </div>
-  </div>
-
-
   <!-- Commandes de simulation directement sur la page principale -->
   <div id="sessionSimulation" style="display:none;position:sticky;top:0;z-index:10000;background:#10243b;color:white;padding:9px 12px;border:2px solid #38bdf8;border-radius:12px;margin:6px 0;box-shadow:0 4px 18px #0005" role="region" aria-label="Simulation accélérée sur la page">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
@@ -1087,6 +1124,7 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
 
   <!-- COMPTE À REBOURS -->
   <div id="timerBox" class="timer-box phase-prep">
+    <div id="gymChronoControls"><button class="btn-start" onclick="startTimer()">▶ Démarrer</button><button class="btn-pause" onclick="pauseTimer()">❚❚ Pause</button><button id="gymChronoExit" onclick="setGymChrono(false)">↩ Affichage normal</button></div>
     <div class="round-nav">
       <button onclick="jumpRound(false)" title="Première ronde">⏮ Début</button>
       <button onclick="prevRound()">◀ Préc.</button>
@@ -1149,8 +1187,9 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
           <summary style="cursor:pointer;font-weight:800;color:#7dd3fc;">＋ Créer un groupe</summary>
           <input id="newPlayerGroupName" type="text" placeholder="Nom du groupe" style="width:100%;margin-top:8px;">
           <input id="groupBankSearch" type="search" placeholder="Rechercher dans la banque de noms" style="width:100%;margin:8px 0;" oninput="filterGroupBank()">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;"><button type="button" style="background:#2563eb;color:#fff;border-color:#2563eb;" onclick="selectAllGroupBank()">✓ Tout cocher</button><button type="button" style="background:#dc2626;color:#fff;border-color:#dc2626;" onclick="clearGroupBank()">Tout décocher</button><button type="button" class="btn-start" id="saveGroupExact" onclick="savePlayerGroup()">💾 Enregistrer le groupe</button></div>
+          <div id="groupBankCount" style="margin:8px 0;">0 / 24 joueurs sélectionnés</div>
           <div id="groupBankChoices" style="max-height:240px;overflow:auto;"></div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;"><span id="groupBankCount">0 / 24 joueurs sélectionnés</span><button type="button" style="background:#dc2626;color:#fff;border-color:#dc2626;" onclick="clearGroupBank()">Tout décocher</button><button type="button" class="btn-start" id="saveGroupExact" onclick="savePlayerGroup()">💾 Enregistrer le groupe</button></div>
         </details>
         <details id="manageGroups" style="margin-top:8px;padding:10px;border:1px solid #475569;border-radius:8px;">
           <summary style="cursor:pointer;font-weight:700;">⚙ Gérer les groupes</summary>
@@ -1191,11 +1230,12 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
     <div class="modal" style="max-width:520px;">
       <h2>
         <span>Banque de noms</span>
-        <button style="background:#334155; padding:4px 10px;" onclick="closeBulkModal()">✕</button>
+        <button class="bank-close" aria-label="Fermer la banque de noms" onclick="closeBulkModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </h2>
-      <div class="bank-row" style="margin:12px 0;gap:8px;">
+      <div class="bank-row bank-tabs" style="margin:12px 0;gap:8px;flex-wrap:wrap;">
         <button id="bulkImportMode" class="btn-start" onclick="setBulkMode('import')">Importer</button>
         <button id="bulkRemoveMode" class="btn-settings" onclick="setBulkMode('remove')">Retirer de « Choisir... »</button>
+        <button id="bulkViewMode" class="btn-players" onclick="setBulkMode('view')">Voir la liste des joueurs</button>
       </div>
       <p id="bulkModeHelp" class="modal-desc">Ajoutez des noms à la banque sans modifier la séance en cours.</p>
       <div id="bulkSingleImport" style="margin:10px 0 14px;padding:12px;border:1px solid #64748b;border-radius:10px;">
@@ -1208,10 +1248,15 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
       </div>
       <p id="bulkMultiLabel" style="margin:8px 0 5px;">Ou ajouter une liste complète à la banque :</p>
       <textarea id="bulkTextarea" class="bulk-area" placeholder="Marc&#10;Sophie&#10;Luc&#10;Isabelle"></textarea>
+      <div id="bulkViewList" style="display:none;margin:10px 0;"></div>
       <div id="bulkRemoveList" style="display:none;border:1px solid #64748b;border-radius:10px;padding:10px;margin:10px 0;"></div>
       <div class="modal-actions">
+      <div id="bulkGroupOptions" style="margin:8px 0;padding:10px;border:1px solid #64748b;border-radius:10px;">
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="bulkSaveGroup" onchange="document.getElementById('bulkGroupName').hidden=!this.checked"> Enregistrer aussi cette liste comme groupe</label>
+        <input id="bulkGroupName" hidden type="text" placeholder="Nom du groupe" style="width:100%;min-height:44px;margin-top:8px;font-size:16px;padding:8px;border-radius:6px;">
+      </div>
         <button id="bulkSubmitButton" class="btn-start" onclick="applyBulkNames()">Importer les noms</button>
-        <button class="btn-reset" onclick="closeBulkModal()">Annuler</button>
+        <button class="btn-reset" id="bulkCancelButton" onclick="closeBulkModal()">Annuler</button>
       </div>
     </div>
   </div>
@@ -1226,8 +1271,8 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
       <h3>1. Mode de programmation</h3>
       <div id="programModes" style="display:grid;gap:8px;margin:12px 0;">
 
-      <button type="button" data-mode="end" onclick="selectProgramMode('end')" style="background:#166534;text-align:left;padding:14px;border:2px solid transparent">① Heure de fin fixe<br><small>Optimisation selon l’horaire</small></button>
-      <button type="button" data-mode="fixed" onclick="selectProgramMode('fixed')" style="background:#6b21a8;text-align:left;padding:14px;border:2px solid transparent">② Durée totale fixe<br><small>Jeu et pauses, sans échauffement ni consignes</small></button>
+      <button type="button" data-mode="fixed" onclick="selectProgramMode('fixed')" style="background:#6b21a8;text-align:left;padding:14px;border:2px solid transparent">① Durée totale fixe<br><small>Jeu et pauses, sans échauffement ni consignes</small></button>
+      <button type="button" data-mode="end" onclick="selectProgramMode('end')" style="background:#166534;text-align:left;padding:14px;border:2px solid transparent">② Heure de fin fixe<br><small>Optimisation selon l’horaire</small></button>
       </div><h3>2. Horaire et chronomètre</h3>
       <div class="settings-grid">
         <div class="setting-item">
@@ -1323,6 +1368,13 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
         </label>
         <p class="auto-start-help" style="margin:5px 0 0;">Cette option est accessible uniquement dans les réglages. Les joueurs ne voient pas la case à cocher.</p>
       </div>
+      <div class="setting-item" style="margin:12px 0;padding:14px;border:1px solid #475569;border-radius:12px;background:#0f172a;">
+        <label for="hornVolume" style="display:flex;justify-content:space-between;align-items:center;font-weight:700;">🔊 Volume de la sirène <output id="hornVolumeValue" for="hornVolume" style="color:#38bdf8;">75 %</output></label>
+        <input id="hornVolume" type="range" min="0" max="100" step="5" value="75" oninput="setHornVolume(this.value)" style="width:100%;height:32px;accent-color:#38bdf8;cursor:pointer;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:#cbd5e1;"><span>Silencieux</span><span>Maximum</span></div>
+        <button type="button" class="btn-beep" onclick="testBeep()" style="margin-top:10px;min-height:44px;">🔊 Test bips et sirène</button>
+        <p class="auto-start-help">Volume enregistré automatiquement, indépendamment de la séance. Les trois bips restent inchangés.</p>
+      </div>
       <div id="totalEstBox" class="est-box">Durée des phases après échauffement (consignes incluses) : 3h 00m</div>
       <div class="settings-footer">
       <div id="settingsAutosaveStatus" style="font-size:13px;color:#0f766e;font-weight:700;margin-top:8px;">Les réglages sont appliqués après confirmation.</div>
@@ -1362,23 +1414,6 @@ function pbPrompt(message,initial){return pbDialog('prompt',message,initial);}
 function pbAlert(message){return pbDialog('alert',message);}
 </script>
 <script>
-// Titre personnalisable conservé sur cet appareil.
-function openTitleDialog() {
-  const input = document.getElementById('sessionTitleInput');
-  input.value = document.getElementById('sessionCustomTitle').textContent;
-  document.getElementById('titleDialog').style.display = 'flex';
-  input.focus(); input.select();
-}
-function closeTitleDialog() { document.getElementById('titleDialog').style.display = 'none'; }
-function saveTitleDialog() {
-  const value = document.getElementById('sessionTitleInput').value.trim() || 'Chrono Pickleball';
-  document.getElementById('sessionCustomTitle').textContent = value;
-  try { localStorage.setItem('pb_partage_final_v2_custom_session_title', value); } catch (_) {}
-  closeTitleDialog();
-}
-document.addEventListener('DOMContentLoaded', () => {
-  try { document.getElementById('sessionCustomTitle').textContent = localStorage.getItem('pb_partage_final_v2_custom_session_title') || 'Chrono Pickleball'; } catch (_) {}
-});
 // 23 FORMATS EN DOUBLE STANDARD (2 vs 2), incluant 5 terrains
 const FORMATS = [
   { id: '5c_24p', label: '5 Terrains • 24 Joueurs (4 en attente)', courts: 5, players: 24 },
@@ -1417,9 +1452,49 @@ let mixOnlyMode = false;
 let settings = { unprogrammed: true, sessionDate: getTodayISODate(), startTime: '', endTime: '', warmup: 0, prep: 0, play: 0, rest: 0, rounds: 0 };
 let currentRound = 1;
 let pendingOptimizedExtra = null;
+let gymChronoEnabled = false;
 let phase = 'prep'; // 'warmup', 'prep', 'play', 'rest', 'done'
 let timeLeft = settings.prep;
 let timerInterval = null;
+let nextTimerTick = 0;
+let timerWakeLock = null;
+let wakeRequestPending = false;
+let silentCatchUp = false;
+async function keepTimerScreenAwake() {
+  if (!timerInterval || document.visibilityState !== 'visible' || !navigator.wakeLock || timerWakeLock || wakeRequestPending) return;
+  wakeRequestPending = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!timerInterval || document.visibilityState !== 'visible') { await lock.release(); return; }
+    timerWakeLock = lock;
+    lock.addEventListener('release', () => { if (timerWakeLock === lock) timerWakeLock = null; });
+  } catch (_) {} finally { wakeRequestPending = false; }
+}
+function releaseTimerScreen() {
+  const lock = timerWakeLock; timerWakeLock = null;
+  if (lock) lock.release().catch(() => {});
+}
+function syncTimerClock() {
+  if (!timerInterval || !nextTimerTick) return;
+  const now = Date.now();
+  let due = Math.floor((now - nextTimerTick) / 1000) + 1;
+  if (due <= 0) return;
+  silentCatchUp = due > 1 || document.visibilityState !== 'visible';
+  try {
+    while (due > 0 && timerInterval && phase !== 'done') {
+      // Advance whole seconds within a phase without repeatedly rendering the DOM.
+      const skip = Math.min(due - 1, Math.max(0, Math.ceil(timeLeft) - 1));
+      if (skip > 0) { timeLeft -= skip; sessionElapsedSeconds += skip; nextTimerTick += skip * 1000; due -= skip; }
+      nextTimerTick += 1000; due--; tick();
+    }
+  } finally { silentCatchUp = false; }
+}
+function restoreTimerClock() {
+  if (document.visibilityState === 'visible') { syncTimerClock(); keepTimerScreenAwake(); }
+}
+document.addEventListener('visibilitychange', restoreTimerClock);
+window.addEventListener('pageshow', restoreTimerClock);
+window.addEventListener('focus', restoreTimerClock);
 let roundReview = null;
 function beginRoundReview() {
   if (roundReview || mixOnlyMode || !['play', 'rest'].includes(phase)) return;
@@ -1650,6 +1725,7 @@ function adaptPlayersToFormat(previousNames, fmt) {
 
 function changeFormat() {
   if (guardRoundReview()) { document.getElementById("formatSelect").value = currentFormat.id; return; }
+  gymChronoEnabled=false; syncGymChrono();
   pauseRosterChanges=null;
   pauseTimer();
   const id = document.getElementById('formatSelect').value;
@@ -1700,6 +1776,14 @@ function previewPlayerFormat() {
 function rebuildScheduleFromRound(startIdx, silent = false) {
   const totalRounds = settings.unprogrammed && !mixOnlyMode ? 1 : settings.rounds;
   const players = [...activePlayers];
+  // Mélanger les joueurs génériques au départ, sans changer la liste affichée.
+  // Ne jamais remélanger les rondes déjà jouées lors d’un recalcul partiel.
+  if (startIdx === 0 && players.every(n => /^Joueur \d+$/i.test(n))) {
+    for (let i = players.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [players[i], players[j]] = [players[j], players[i]];
+    }
+  }
   if(duplicatePlayerNames(players).length){pbAlert('Impossible de calculer les rotations : joueurs en double.');return false;}
   const N = players.length;
   const courtsCount = Math.min((pendingCourtFormat || currentFormat).courts, Math.floor(N / 4));
@@ -1913,7 +1997,21 @@ function renderPlayerPauseStats() {
 }
 
 // AFFICHAGE PRINCIPAL
+function syncGymChrono(){
+ const active=gymChronoEnabled && !mixOnlyMode && !settings.unprogrammed && phase==='play';
+ document.body.classList.toggle('gym-chrono',active);
+ const b=document.getElementById('gymChronoEnter');
+ if(b){b.setAttribute('aria-pressed',String(gymChronoEnabled));b.textContent=gymChronoEnabled?'✓ Chrono seulement activé':'Gymnase – Chrono seulement';}
+}
+function setGymChrono(active){
+ gymChronoEnabled=!!active;
+ document.body.classList.remove('gym-view');
+ syncGymChrono();
+ if(active && !document.fullscreenElement && document.documentElement.requestFullscreen){try{const r=document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+}
+
 function renderAll() {
+  syncGymChrono();
   const box = document.getElementById('timerBox');
   box.className = 'timer-box phase-' + phase;
   document.getElementById('clockDisplay').style.display = mixOnlyMode ? 'none' : '';
@@ -2196,7 +2294,9 @@ function startTimer() {
   if (mixOnlyMode) return;
   if (timerInterval || phase === 'done') return;
   initAudio();
-  timerInterval = setInterval(tick, 1000);
+  nextTimerTick = Date.now() + 1000;
+  timerInterval = setInterval(syncTimerClock, 250);
+  keepTimerScreenAwake();
 }
 
 function pauseTimer() {
@@ -2204,6 +2304,8 @@ function pauseTimer() {
     clearInterval(timerInterval);
     timerInterval = null;
   }
+  nextTimerTick = 0;
+  releaseTimerScreen();
 }
 
 // Nouvelle séance : réinitialise les joueurs actifs et conserve les listes enregistrées,
@@ -2414,22 +2516,19 @@ function tick() {
   }
 
   // Fin de phase
+  if (phase !== 'done') playHockeyHorn();
   if (phase === 'warmup') {
     if (settings.prep > 0) {
-      playTone(784, 0.35);
       phase = 'prep';
       timeLeft = settings.prep;
     } else {
-      playTone(1046, 0.45);
       phase = 'play';
       timeLeft = getPlaySecondsForRound(currentRound);
     }
   } else if (phase === 'prep') {
-    playTone(1046, 0.45);
     phase = 'play';
     timeLeft = getPlaySecondsForRound(currentRound);
   } else if (phase === 'play') {
-    playTone(523, 0.5);
     pendingLatePlayers = [];
     if (currentRound >= settings.rounds) {
       phase = 'done';
@@ -2450,7 +2549,6 @@ function tick() {
     applyPauseRosterChanges();
     currentRound++;
     pendingLatePlayers = [];
-    playTone(1046, 0.45);
     phase = 'play';
     timeLeft = getPlaySecondsForRound(currentRound);
   }
@@ -2459,6 +2557,15 @@ function tick() {
 
 // AUDIO WEB API
 let audioCtx = null;
+let hornVolume = 75;
+try { const saved = localStorage.getItem('pb_horn_volume_v1'); if(saved !== null && Number.isFinite(Number(saved))) hornVolume = Math.max(0,Math.min(100,Number(saved))); } catch(e) {}
+function setHornVolume(value) {
+  hornVolume = Math.max(0, Math.min(100, Number(value) || 0));
+  document.getElementById('hornVolume').value = hornVolume;
+  document.getElementById('hornVolumeValue').textContent = hornVolume + ' %';
+  try { localStorage.setItem('pb_horn_volume_v1', String(hornVolume)); } catch(e) {}
+}
+
 function initAudio() {
   if (!audioCtx) {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -2470,6 +2577,7 @@ function initAudio() {
 }
 
 function playTone(freq, duration) {
+  if (silentCatchUp) return;
   try {
     initAudio();
     if (!audioCtx) return;
@@ -2486,9 +2594,43 @@ function playTone(freq, duration) {
   } catch (e) {}
 }
 
+function playHockeyHorn() {
+  if (silentCatchUp || hornVolume === 0) return;
+  try {
+    initAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const duration = 4;
+    const peak = 0.44 * hornVolume / 100;
+    const envelope = audioCtx.createGain();
+    envelope.gain.setValueAtTime(0.001, now);
+    envelope.gain.linearRampToValueAtTime(peak, now + 0.09);
+    envelope.gain.setValueAtTime(peak, now + duration - 0.35);
+    envelope.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1400;
+    filter.connect(envelope);
+    envelope.connect(audioCtx.destination);
+    [165, 220, 277].forEach((frequency) => {
+      const osc = audioCtx.createOscillator();
+      const level = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = frequency;
+      level.gain.value = 0.65;
+      osc.connect(level);
+      level.connect(filter);
+      osc.start(now);
+      osc.stop(now + duration);
+    });
+  } catch (e) {}
+}
+
 function testBeep() {
-  playTone(880, 0.25);
-  setTimeout(() => playTone(1046, 0.35), 280);
+  playTone(660, 0.14);
+  setTimeout(() => playTone(660, 0.14), 1000);
+  setTimeout(() => playTone(660, 0.14), 2000);
+  setTimeout(playHockeyHorn, 3000);
 }
 
 // PLEIN ÉCRAN
@@ -2582,10 +2724,11 @@ async function savePlayerGroup() {
   const name = (document.getElementById('newPlayerGroupName').value || '').trim();
   if (!name) { pbAlert('Donnez un nom au groupe.'); return; }
   const players = [...groupBankSelected];
-  if (players.length > currentFormat.players) return;
+  if (players.length > 24) return;
+  if (!players.length) { pbAlert('Sélectionnez au moins un joueur.'); return; }
   const groups = readPlayerGroups();
   if (groups[name] && !await pbConfirm('Remplacer le groupe « ' + name + ' » ?')) return;
-  groups[name] = fillPendingPlayers(players, currentFormat.players);
+  groups[name] = fillPendingPlayers(players, Math.max(4, players.length));
   writePlayerGroups(groups);
   const select = document.getElementById('savedGroupSelect');
   select.value = name;
@@ -2597,18 +2740,28 @@ async function savePlayerGroup() {
 async function loadPlayerGroup(name) {
   const players = readPlayerGroups()[name];
   if (!Array.isArray(players) || !players.length) return;
-  if (players.filter(n => !isTemporaryPlayer(n)).length > currentFormat.players) { pbAlert('Ce groupe contient trop de joueurs confirmés pour ce format.'); return; }
+  if (!awaitingNewSessionPlayers && players.filter(n => !isTemporaryPlayer(n)).length > currentFormat.players) { pbAlert('Ce groupe contient trop de joueurs confirmés pour ce format.'); return; }
   if (modalPlayersList.some(p => p && !/^Joueur \d+$/.test(p)) &&
       !await pbConfirm('Remplacer les joueurs affichés par le groupe « ' + name + ' » ?')) return;
   if(duplicatePlayerNames(players).length) pbAlert('Ce groupe contient des doublons. Les places en double seront à confirmer.');
-  modalPlayersList = fillPendingPlayers(players, currentFormat.players);
+  modalPlayersList = fillPendingPlayers(players, awaitingNewSessionPlayers ? Math.max(4, Math.min(24, players.length)) : currentFormat.players);
+  // Fisher-Yates : mélange de la séance seulement, sans modifier le groupe enregistré.
+  for (let i = modalPlayersList.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [modalPlayersList[i], modalPlayersList[j]] = [modalPlayersList[j], modalPlayersList[i]];
+  }
   for (const player of players) {
     if (!isTemporaryPlayer(player) && !playerBank.some(p => p.toLocaleLowerCase('fr') === player.toLocaleLowerCase('fr'))) playerBank.push(player);
   }
   localStorage.setItem('pb_partage_final_v2_player_bank_v1', JSON.stringify(playerBank));
   buildPlayersGrid();
   renderSavedBankNames();
-  // L’utilisateur confirme ensuite avec « Enregistrer et Recalculer ».
+  // Nouvelle séance : appliquer immédiatement le groupe et passer aux réglages.
+  if (awaitingNewSessionPlayers) {
+    savePlayers();
+    return;
+  }
+  // En cours de séance, conserver la confirmation habituelle.
 }
 async function editPlayerGroup(name) {
   const groups = readPlayerGroups();
@@ -2730,34 +2883,69 @@ function renderPlayerGroups() {
     }
     membersMenu.appendChild(membersList);
     controls.appendChild(membersMenu);
-    const addSelect = document.createElement('select');
-    addSelect.setAttribute('aria-label', 'Ajouter un nom au groupe ' + name);
-    addSelect.style.cssText = 'flex:1;min-width:140px;padding:8px;border-radius:6px;';
-    addSelect.add(new Option('▾ Ajouter depuis Choisir...', ''));
-    for (const player of getSortedBank()) {
-      if (!groups[name].some(member => member.toLocaleLowerCase('fr') === player.toLocaleLowerCase('fr'))) {
-        addSelect.add(new Option(player, player));
+    const picker = document.createElement('details');
+    picker.style.cssText = 'flex:1;min-width:200px;';
+    const summary = document.createElement('summary');
+    summary.textContent = '＋ Ajouter des joueurs';
+    summary.style.cssText = 'cursor:pointer;background:#0284c7;color:white;padding:10px;border-radius:6px;font-weight:bold;';
+    picker.append(summary);
+    const panel = document.createElement('div');
+    panel.style.cssText = 'display:grid;gap:8px;padding:8px;background:#0f172a;border-radius:6px;';
+    const search = document.createElement('input');
+    search.placeholder = 'Rechercher un joueur';
+    search.style.cssText = 'width:100%;min-height:44px;font-size:16px;padding:8px;border-radius:6px;';
+    const capacity = 24 - groups[name].filter(n => !isTemporaryPlayer(n)).length;
+    const existing = new Set(groups[name].map(n => n.toLocaleLowerCase('fr')));
+    const available = getSortedBank().filter(n => !existing.has(n.toLocaleLowerCase('fr')) && !isTemporaryPlayer(n));
+    const selected = new Set();
+    const actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;';
+    const makeButton = (text,color) => { const b=document.createElement('button'); b.type='button'; b.textContent=text; b.style.cssText='background:'+color+';color:white;padding:10px;border-radius:6px;'; return b; };
+    const all=makeButton('Tout cocher','#2563eb'), none=makeButton('Tout décocher','#b91c1c'), save=makeButton('Ajouter au groupe','#16a34a');
+    actions.append(all,none,save);
+    const count=document.createElement('div');
+    const list=document.createElement('div');
+    list.style.cssText='max-height:180px;overflow-y:auto;';
+    function draw() {
+      count.textContent=selected.size+' sélectionné(s) • '+capacity+' place(s) disponible(s)';
+      save.disabled=!selected.size;
+      list.replaceChildren();
+      for(const player of available.filter(n=>n.toLocaleLowerCase('fr').includes(search.value.toLocaleLowerCase('fr')))) {
+        const label=document.createElement('label'); label.style.cssText='display:flex;gap:8px;align-items:center;padding:8px;';
+        const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=selected.has(player); cb.disabled=!cb.checked && selected.size>=capacity;
+        cb.onchange=()=>{ if(cb.checked && selected.size<capacity) selected.add(player); else selected.delete(player); draw(); };
+        label.append(cb,document.createTextNode(player)); list.append(label);
       }
+      if(!list.children.length) list.textContent='Aucun joueur disponible.';
     }
-    addSelect.title = 'Sélectionner un nom pour l’ajouter directement au groupe';
-    addSelect.onchange = () => { if (addSelect.value) { expandedPlayerGroupName = name; addPlayerToGroup(name, addSelect.value); } };
-    controls.append(addSelect);
+    search.oninput=draw;
+    all.onclick=()=>{for(const n of available){if(selected.size>=capacity)break;selected.add(n);}draw();};
+    none.onclick=()=>{selected.clear();draw();};
+    save.onclick=()=>{
+      const latest=readPlayerGroups(); const members=latest[name]; if(!Array.isArray(members))return;
+      const confirmed=members.filter(n=>!isTemporaryPlayer(n));
+      const keys=new Set(confirmed.map(n=>n.toLocaleLowerCase('fr')));
+      for(const n of selected){const key=n.toLocaleLowerCase('fr');if(!keys.has(key)&&confirmed.length<24){confirmed.push(n);keys.add(key);}}
+      latest[name]=fillPendingPlayers(confirmed,Math.max(members.length,confirmed.length));
+      expandedPlayerGroupName=name; writePlayerGroups(latest);
+    };
+    panel.append(search,actions,count,list); picker.append(panel); controls.append(picker); draw();
     host.appendChild(controls);
   }
 }
 
 let groupBankSelected = new Set();
 function updateGroupBankCount() {
-  document.getElementById('groupBankCount').textContent = groupBankSelected.size + ' / ' + currentFormat.players + ' joueurs sélectionnés • ' + (currentFormat.players - groupBankSelected.size) + ' à confirmer';
-  document.getElementById('saveGroupExact').disabled = groupBankSelected.size > currentFormat.players;
-  document.querySelectorAll('#groupBankChoices input').forEach(c => c.disabled = !c.checked && groupBankSelected.size >= currentFormat.players);
+  document.getElementById('groupBankCount').textContent = groupBankSelected.size + ' / 24 joueurs sélectionnés (maximum)';
+  document.getElementById('saveGroupExact').disabled = groupBankSelected.size > 24;
+  document.querySelectorAll('#groupBankChoices input').forEach(c => c.disabled = !c.checked && groupBankSelected.size >= 24);
   document.getElementById('groupBankPicker').querySelector('summary').textContent = '＋ Créer un groupe' + (groupBankSelected.size ? ' (' + groupBankSelected.size + ')' : '');
 }
 function renderGroupBank() {
   const host = document.getElementById('groupBankChoices');
   host.replaceChildren();
   const bank = getSortedBank();
-  groupBankSelected = new Set([...groupBankSelected].filter(n => bank.includes(n)).slice(0, currentFormat.players));
+  groupBankSelected = new Set([...groupBankSelected].filter(n => bank.includes(n)).slice(0, 24));
   if (!bank.length) host.textContent = 'Banque vide. Utilisez Importer / Retirer des noms.';
   for (const name of bank) {
     const label = document.createElement('label');
@@ -2765,7 +2953,7 @@ function renderGroupBank() {
     const cb = document.createElement('input');
     cb.type = 'checkbox'; cb.checked = groupBankSelected.has(name);
     cb.style.cssText = 'width:20px;height:20px;flex-shrink:0;';
-    cb.onchange = () => { if (cb.checked && groupBankSelected.size >= currentFormat.players) { cb.checked = false; pbAlert('Maximum ' + currentFormat.players + ' joueurs pour ce format.'); return; } if (cb.checked) groupBankSelected.add(name); else groupBankSelected.delete(name); updateGroupBankCount(); };
+    cb.onchange = () => { if (cb.checked && groupBankSelected.size >= 24) { cb.checked = false; pbAlert('Maximum ' + 24 + ' joueurs par groupe.'); return; } if (cb.checked) groupBankSelected.add(name); else groupBankSelected.delete(name); updateGroupBankCount(); };
     label.append(cb, document.createTextNode(name)); host.appendChild(label);
   }
   filterGroupBank(); updateGroupBankCount();
@@ -2773,6 +2961,14 @@ function renderGroupBank() {
 function filterGroupBank() {
   const q = document.getElementById('groupBankSearch').value.toLocaleLowerCase('fr');
   document.querySelectorAll('#groupBankChoices label').forEach(l => l.style.display = l.textContent.toLocaleLowerCase('fr').includes(q) ? 'flex' : 'none');
+}
+function selectAllGroupBank() {
+  const q = document.getElementById('groupBankSearch').value.toLocaleLowerCase('fr');
+  for (const name of getSortedBank()) {
+    if (groupBankSelected.size >= 24) break;
+    if (name.toLocaleLowerCase('fr').includes(q)) groupBankSelected.add(name);
+  }
+  renderGroupBank();
 }
 function clearGroupBank() { groupBankSelected.clear(); document.getElementById('groupBankSearch').value = ''; renderGroupBank(); }
 document.getElementById('groupBankPicker').addEventListener('toggle', function() { if (this.open) renderGroupBank(); });
@@ -3093,6 +3289,11 @@ function renderBulkRemoveList() {
 function updateBulkRemoveCount(){const count=document.querySelectorAll('#bulkRemoveList input:checked').length; document.getElementById('bulkRemoveCount').textContent=`Choisir les joueurs (${count} sélectionné(s))`; const btn=document.getElementById('bulkSubmitButton'); btn.textContent=`Confirmer (${count})`; btn.disabled=!count;}
 function setBulkMode(mode) {
   bulkMode = mode;
+  document.getElementById('bulkModal').dataset.mode = mode;
+  document.getElementById('bulkViewMode').style.opacity = mode === 'view' ? '1' : '0.55';
+  document.getElementById('bulkViewList').style.display = mode === 'view' ? 'block' : 'none';
+  document.getElementById('bulkSubmitButton').style.display = mode === 'view' ? 'none' : '';
+  document.getElementById('bulkCancelButton').textContent = mode === 'view' ? 'Fermer' : 'Annuler';
   document.getElementById('bulkImportMode').style.opacity = mode === 'import' ? '1' : '0.55';
   document.getElementById('bulkRemoveMode').style.opacity = mode === 'remove' ? '1' : '0.55';
   document.getElementById('bulkModeHelp').textContent = mode === 'import'
@@ -3101,7 +3302,30 @@ function setBulkMode(mode) {
   document.getElementById('bulkSingleImport').style.display = mode === 'import' ? '' : 'none';
   document.getElementById('bulkMultiLabel').style.display = mode === 'import' ? '' : 'none';
   document.getElementById('bulkTextarea').style.display = mode === 'import' ? '' : 'none';
+  document.getElementById('bulkGroupOptions').style.display = mode === 'import' ? '' : 'none';
   document.getElementById('bulkRemoveList').style.display = mode === 'remove' ? 'block' : 'none';
+  if (mode === 'view') {
+    document.getElementById('bulkModeHelp').textContent = 'Liste des joueurs enregistrés dans la banque. Consultation seulement.';
+    const host = document.getElementById('bulkViewList');
+    host.replaceChildren();
+    const names = getSortedBank();
+    const count = document.createElement('p');
+    count.className = 'bank-count';
+    const search = document.createElement('input');
+    search.type = 'search'; search.placeholder = 'Rechercher un joueur…';
+    search.style.cssText = 'width:100%;min-height:44px;font-size:16px;padding:8px;margin-bottom:8px;';
+    const list = document.createElement('div');
+    list.className = 'bank-directory';
+    const norm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr');
+    const render = () => {
+      list.replaceChildren();
+      const filtered = names.filter(n => norm(n).includes(norm(search.value.trim())));
+      count.textContent = filtered.length + ' / ' + names.length + ' joueurs enregistrés';
+      filtered.forEach(n => { const row = document.createElement('div'); row.textContent = n; row.className = 'bank-person'; list.append(row); });
+      if (!filtered.length) list.textContent = names.length ? 'Aucun résultat.' : 'Aucun nom dans la banque.';
+    };
+    search.oninput = render; host.append(count, search, list); render();
+  }
   if (mode === 'remove') renderBulkRemoveList();
   if(mode === 'import'){document.getElementById('bulkSubmitButton').textContent='Importer les noms';document.getElementById('bulkSubmitButton').disabled=false;}
 }
@@ -3121,6 +3345,9 @@ function importSingleName() {
   input.focus();
 }
 function openBulkModal() {
+  document.getElementById('bulkSaveGroup').checked = false;
+  document.getElementById('bulkGroupName').value = '';
+  document.getElementById('bulkGroupName').hidden = true;
   document.getElementById('bulkTextarea').value = '';
   document.getElementById('bulkSingleName').value = '';
   setBulkMode('import');
@@ -3130,6 +3357,7 @@ function closeBulkModal() {
   document.getElementById('bulkModal').classList.remove('open');
 }
 async function applyBulkNames() {
+  if (bulkMode === 'view') return;
   if (bulkMode === 'import') return importBulkNames();
   const selected = [...document.querySelectorAll('#bulkRemoveList input[type="checkbox"]:checked')].map(el => el.value);
   if (!selected.length) { pbAlert('Cochez au moins un joueur à retirer.'); return; }
@@ -3141,13 +3369,22 @@ async function applyBulkNames() {
   buildPlayersGrid();
   closeBulkModal();
 }
-function importBulkNames() {
+async function importBulkNames() {
   const raw = document.getElementById('bulkTextarea').value;
   const names = raw.split(/[\r\n,;\t·•]+/)
     .map(s => s.trim().replace(/^\s*\d+[.)-]\s*/, '').trim().replace(/\s+/g, ' '))
     .filter(Boolean);
   if (!names.length) { pbAlert('Collez au moins un nom.'); return; }
   const key = n => playerKey(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const saveGroup = document.getElementById('bulkSaveGroup').checked;
+  const groupName = document.getElementById('bulkGroupName').value.trim();
+  const members = [...new Map(names.map(n => [key(n), playerBank.find(p => key(p) === key(n)) || n])).values()];
+  const groups = readPlayerGroups();
+  if (saveGroup) {
+    if (!groupName) { pbAlert('Donnez un nom au groupe.'); return; }
+    if (members.length > 24) { pbAlert('Maximum 24 joueurs par groupe. Décochez cette option pour importer uniquement dans la banque.'); return; }
+    if (Object.prototype.hasOwnProperty.call(groups, groupName) && !await pbConfirm('Remplacer le groupe « ' + groupName + ' » ?')) return;
+  }
   const seen = new Set(playerBank.map(key));
   const added = [];
   let duplicates = 0;
@@ -3160,8 +3397,12 @@ function importBulkNames() {
   try { localStorage.setItem('pb_partage_final_v2_player_bank_v1', JSON.stringify(updated)); }
   catch (e) { pbAlert('Impossible d’enregistrer la banque de noms.'); return; }
   playerBank = updated;
+  if (saveGroup) {
+    Object.defineProperty(groups, groupName, {value: members, enumerable:true, configurable:true, writable:true});
+    try { writePlayerGroups(groups); } catch(e) { pbAlert('Banque enregistrée, mais impossible d’enregistrer le groupe.'); return; }
+  }
   closeBulkModal();
-  pbAlert(`${added.length} nom(s) ajouté(s) à la banque. ${duplicates} doublon(s) ignoré(s). La séance reste inchangée.`);
+  pbAlert(`${added.length} nom(s) ajouté(s) à la banque. ${duplicates} doublon(s) ignoré(s). ${saveGroup ? `Groupe « ${groupName} » enregistré. ` : ""}La séance reste inchangée.`);
 }
 
 function resetDefaultPlayers() {
@@ -3460,6 +3701,9 @@ function openSettingsModal() {
   else updateEstTime();
   showProgramMode();
   if(settings.unprogrammed) clearProgramFields();
+  // Mode par défaut à chaque ouverture, sans modifier la séance enregistrée.
+  if (programMode !== 'fixed') selectProgramMode('fixed');
+  setHornVolume(hornVolume);
   document.getElementById('settingsModal').classList.add('open');
 }
 
@@ -3840,6 +4084,17 @@ function openPlayerGroupsFromMain() { openPlayersModal(); }
  const sync=()=>{button.disabled=input.disabled||input.readOnly;};new MutationObserver(sync).observe(input,{attributes:true,attributeFilter:['disabled','readonly']});sync();
  }
 }})();
+</script>
+<script>
+function setGymView(active){
+ gymChronoEnabled=false;syncGymChrono();
+ const menu=document.getElementById('displayOptions');
+ if(menu) menu.open=false;
+ document.body.classList.toggle('gym-view',active);
+ if(active) document.getElementById('gymExit').focus({preventScroll:true});
+ else document.getElementById('gymEnter').focus({preventScroll:true});
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(gymChronoEnabled)setGymChrono(false);else if(document.body.classList.contains('gym-view'))setGymView(false);}});
 </script>
 </body>
 </html>
