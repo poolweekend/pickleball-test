@@ -1188,7 +1188,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
           <input id="newPlayerGroupName" type="text" placeholder="Nom du groupe" style="width:100%;margin-top:8px;">
           <input id="groupBankSearch" type="search" placeholder="Rechercher dans la banque de noms" style="width:100%;margin:8px 0;" oninput="filterGroupBank()">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;"><button type="button" style="background:#2563eb;color:#fff;border-color:#2563eb;" onclick="selectAllGroupBank()">✓ Tout cocher</button><button type="button" style="background:#dc2626;color:#fff;border-color:#dc2626;" onclick="clearGroupBank()">Tout décocher</button><button type="button" class="btn-start" id="saveGroupExact" onclick="savePlayerGroup()">💾 Enregistrer le groupe</button></div>
-          <div id="groupBankCount" style="margin:8px 0;">0 / 24 joueurs sélectionnés</div>
+          <div id="groupBankCount" style="margin:8px 0;">0 / 20 joueurs sélectionnés</div>
           <div id="groupBankChoices" style="max-height:240px;overflow:auto;"></div>
         </details>
         <details id="manageGroups" style="margin-top:8px;padding:10px;border:1px solid #475569;border-radius:8px;">
@@ -2934,7 +2934,7 @@ let groupBankSelected = new Set();
 function updateGroupBankCount() {
   document.getElementById('groupBankCount').textContent = groupBankSelected.size + ' / 20 joueurs sélectionnés (maximum)';
   document.getElementById('saveGroupExact').disabled = groupBankSelected.size > 20;
-  document.querySelectorAll('#groupBankChoices input').forEach(c => c.disabled = !c.checked && groupBankSelected.size >= 24);
+  document.querySelectorAll('#groupBankChoices input').forEach(c => c.disabled = !c.checked && groupBankSelected.size >= 20);
   document.getElementById('groupBankPicker').querySelector('summary').textContent = '＋ Créer un groupe' + (groupBankSelected.size ? ' (' + groupBankSelected.size + ')' : '');
 }
 function renderGroupBank() {
