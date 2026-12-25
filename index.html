@@ -1188,7 +1188,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
           <input id="newPlayerGroupName" type="text" placeholder="Nom du groupe" style="width:100%;margin-top:8px;">
           <input id="groupBankSearch" type="search" placeholder="Rechercher dans la banque de noms" style="width:100%;margin:8px 0;" oninput="filterGroupBank()">
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;"><button type="button" style="background:#2563eb;color:#fff;border-color:#2563eb;" onclick="selectAllGroupBank()">✓ Tout cocher</button><button type="button" style="background:#dc2626;color:#fff;border-color:#dc2626;" onclick="clearGroupBank()">Tout décocher</button><button type="button" class="btn-start" id="saveGroupExact" onclick="savePlayerGroup()">💾 Enregistrer le groupe</button></div>
-          <div id="groupBankCount" style="margin:8px 0;">0 / 24 joueurs sélectionnés</div>
+          <div id="groupBankCount" style="margin:8px 0;">0 / 20 joueurs sélectionnés</div>
           <div id="groupBankChoices" style="max-height:240px;overflow:auto;"></div>
         </details>
         <details id="manageGroups" style="margin-top:8px;padding:10px;border:1px solid #475569;border-radius:8px;">
@@ -1198,7 +1198,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
       </div>
 
       <div class="dynamic-banner">
-        <span id="dynamicPreviewText">Format actif : 5 Terrains • 24 Joueurs</span>
+        <span id="dynamicPreviewText">Format actif : 4 Terrains • 20 Joueurs</span>
         
       </div>
 
@@ -1414,13 +1414,8 @@ function pbPrompt(message,initial){return pbDialog('prompt',message,initial);}
 function pbAlert(message){return pbDialog('alert',message);}
 </script>
 <script>
-// 23 FORMATS EN DOUBLE STANDARD (2 vs 2), incluant 5 terrains
+// FORMATS EN DOUBLE STANDARD (2 vs 2), maximum 4 terrains
 const FORMATS = [
-  { id: '5c_24p', label: '5 Terrains • 24 Joueurs (4 en attente)', courts: 5, players: 24 },
-  { id: '5c_23p', label: '5 Terrains • 23 Joueurs (3 en attente)', courts: 5, players: 23 },
-  { id: '5c_22p', label: '5 Terrains • 22 Joueurs (2 en attente)', courts: 5, players: 22 },
-  { id: '5c_21p', label: '5 Terrains • 21 Joueurs (1 en attente)', courts: 5, players: 21 },
-  { id: '5c_20p', label: '5 Terrains • 20 Joueurs (0 en attente)', courts: 5, players: 20 },
   { id: '4c_20p', label: '4 Terrains • 20 Joueurs (4 en attente)', courts: 4, players: 20 },
   { id: '4c_19p', label: '4 Terrains • 19 Joueurs (3 en attente)', courts: 4, players: 19 },
   { id: '4c_18p', label: '4 Terrains • 18 Joueurs (2 en attente)', courts: 4, players: 18 },
@@ -1652,7 +1647,7 @@ function init() {
   const savedMatch = /^(\d)c_(\d+)p$/.exec(savedFormatId || '');
   if (savedMatch) {
     const courts = Number(savedMatch[1]), players = Number(savedMatch[2]);
-    if (courts >= 1 && courts <= 5 && players >= courts * 4 && players <= 24 && players - courts * 4 <= 4) ensureFormatOption({id:savedFormatId, courts, players, label:`${courts} Terrain${courts>1?'s':''} • ${players} Joueurs (${players-courts*4} en attente)`});
+    if (courts >= 1 && courts <= 4 && players >= courts * 4 && players <= 20 && players - courts * 4 <= 4) ensureFormatOption({id:savedFormatId, courts, players, label:`${courts} Terrain${courts>1?'s':''} • ${players} Joueurs (${players-courts*4} en attente)`});
   }
   if (savedFormatId && FORMATS.some(f => f.id === savedFormatId)) {
     sel.value = savedFormatId;
@@ -1662,7 +1657,7 @@ function init() {
   sel.value = currentFormat.id;
   updateSessionBadge();
   loadPlayersForFormat(currentFormat);
-  if (activePlayers.length !== currentFormat.players && activePlayers.length >= 4 && activePlayers.length <= 24) {
+  if (activePlayers.length !== currentFormat.players && activePlayers.length >= 4 && activePlayers.length <= 20) {
     currentFormat = findBestFormatForCount(activePlayers.length, currentFormat.courts);
     ensureFormatOption(currentFormat);
     sel.value = currentFormat.id;
@@ -1672,15 +1667,15 @@ function init() {
   const n = activePlayers.length;
   const w = n - 4 * Math.min(currentFormat.courts, Math.floor(n / 4));
   if (w < 0 || w > 4 || (settings.rounds > 1 && n < 2 * w) || (settings.rounds > 2 && n < 3 * w && settings.rounds % 2 === 1)) {
-    currentFormat = FORMATS.find(f => f.id === '5c_24p');
-    activePlayers = Array.from({length:24}, (_, i) => `Joueur ${i+1}`);
+    currentFormat = FORMATS.find(f => f.id === '4c_20p');
+    activePlayers = Array.from({length:20}, (_, i) => `Joueur ${i+1}`);
     sel.value = currentFormat.id;
     localStorage.setItem('pb_partage_final_v2_last_format_v2', currentFormat.id);
     localStorage.setItem('pb_partage_final_v2_players_' + currentFormat.id, JSON.stringify(activePlayers));
   }
   if (rebuildScheduleFromRound(0, true) === false || !activeSchedule.length) {
-    currentFormat = FORMATS.find(f => f.id === '5c_24p');
-    activePlayers = Array.from({length:24}, (_, i) => `Joueur ${i+1}`);
+    currentFormat = FORMATS.find(f => f.id === '4c_20p');
+    activePlayers = Array.from({length:20}, (_, i) => `Joueur ${i+1}`);
     sel.value = currentFormat.id;
     localStorage.setItem('pb_partage_final_v2_last_format_v2', currentFormat.id);
     localStorage.setItem('pb_partage_final_v2_players_' + currentFormat.id, JSON.stringify(activePlayers));
@@ -1741,9 +1736,9 @@ function changeFormat() {
 
 // TROUVER LE MEILLEUR FORMAT SELON LE NOMBRE DE JOUEURS
 function findBestFormatForCount(playerCount, preferredCourts) {
-  const count = Math.max(4, Math.min(24, playerCount));
+  const count = Math.max(4, Math.min(20, playerCount));
   const useMax = autoMaxCourts;
-  const desiredCourts = Math.max(1, Math.ceil((count - 4) / 4), useMax ? Math.min(5, Math.floor(count / 4)) : Math.min(preferredCourts, Math.floor(count / 4)));
+  const desiredCourts = Math.max(1, Math.ceil((count - 4) / 4), useMax ? Math.min(4, Math.floor(count / 4)) : Math.min(4, preferredCourts, Math.floor(count / 4)));
   const exact = FORMATS.find(f => f.players === count && f.courts === desiredCourts);
   if (exact) return exact;
   // Les formats existants ne couvrent pas tous les effectifs (ex. 7 joueurs).
@@ -2333,7 +2328,7 @@ async function startNewSession() {
   if (withBtn) { withBtn.classList.add('is-active'); withBtn.setAttribute('aria-pressed', 'true'); }
 
   // Nouvelle séance : revenir au format maximal, indépendamment de la séance précédente.
-  currentFormat = FORMATS.find(f => f.id === "5c_24p");
+  currentFormat = FORMATS.find(f => f.id === "4c_20p");
   localStorage.setItem("pb_partage_final_v2_last_format_v2", currentFormat.id);
   const formatSelect = document.getElementById('formatSelect');
   if (formatSelect) formatSelect.value = currentFormat.id;
@@ -2724,7 +2719,7 @@ async function savePlayerGroup() {
   const name = (document.getElementById('newPlayerGroupName').value || '').trim();
   if (!name) { pbAlert('Donnez un nom au groupe.'); return; }
   const players = [...groupBankSelected];
-  if (players.length > 24) return;
+  if (players.length > 20) return;
   if (!players.length) { pbAlert('Sélectionnez au moins un joueur.'); return; }
   const groups = readPlayerGroups();
   if (groups[name] && !await pbConfirm('Remplacer le groupe « ' + name + ' » ?')) return;
@@ -2740,11 +2735,12 @@ async function savePlayerGroup() {
 async function loadPlayerGroup(name) {
   const players = readPlayerGroups()[name];
   if (!Array.isArray(players) || !players.length) return;
+  if (players.filter(n => !isTemporaryPlayer(n)).length > 20) { pbAlert('Ce groupe contient plus de 20 joueurs. Modifiez le groupe avant de le charger.'); return; }
   if (!awaitingNewSessionPlayers && players.filter(n => !isTemporaryPlayer(n)).length > currentFormat.players) { pbAlert('Ce groupe contient trop de joueurs confirmés pour ce format.'); return; }
   if (modalPlayersList.some(p => p && !/^Joueur \d+$/.test(p)) &&
       !await pbConfirm('Remplacer les joueurs affichés par le groupe « ' + name + ' » ?')) return;
   if(duplicatePlayerNames(players).length) pbAlert('Ce groupe contient des doublons. Les places en double seront à confirmer.');
-  modalPlayersList = fillPendingPlayers(players, awaitingNewSessionPlayers ? Math.max(4, Math.min(24, players.length)) : currentFormat.players);
+  modalPlayersList = fillPendingPlayers(players, awaitingNewSessionPlayers ? Math.max(4, Math.min(20, players.length)) : currentFormat.players);
   // Fisher-Yates : mélange de la séance seulement, sans modifier le groupe enregistré.
   for (let i = modalPlayersList.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -2771,7 +2767,7 @@ async function editPlayerGroup(name) {
   if (edited === null) return;
   const names = [...new Set(edited.split(/[\n,;]+/).map(n => n.trim()).filter(Boolean))];
   if (!names.length) { pbAlert('La liste doit contenir au moins un joueur. Pour supprimer le groupe, utilisez ✕.'); return; }
-  if (names.length > 24) { pbAlert('Maximum 24 joueurs par groupe.'); return; }
+  if (names.length > 20) { pbAlert('Maximum 20 joueurs par groupe.'); return; }
   groups[name] = names;
   writePlayerGroups(groups);
   // Les modifications de groupe ne changent pas une séance déjà en cours.
@@ -2894,7 +2890,7 @@ function renderPlayerGroups() {
     const search = document.createElement('input');
     search.placeholder = 'Rechercher un joueur';
     search.style.cssText = 'width:100%;min-height:44px;font-size:16px;padding:8px;border-radius:6px;';
-    const capacity = 24 - groups[name].filter(n => !isTemporaryPlayer(n)).length;
+    const capacity = 20 - groups[name].filter(n => !isTemporaryPlayer(n)).length;
     const existing = new Set(groups[name].map(n => n.toLocaleLowerCase('fr')));
     const available = getSortedBank().filter(n => !existing.has(n.toLocaleLowerCase('fr')) && !isTemporaryPlayer(n));
     const selected = new Set();
@@ -2925,7 +2921,7 @@ function renderPlayerGroups() {
       const latest=readPlayerGroups(); const members=latest[name]; if(!Array.isArray(members))return;
       const confirmed=members.filter(n=>!isTemporaryPlayer(n));
       const keys=new Set(confirmed.map(n=>n.toLocaleLowerCase('fr')));
-      for(const n of selected){const key=n.toLocaleLowerCase('fr');if(!keys.has(key)&&confirmed.length<24){confirmed.push(n);keys.add(key);}}
+      for(const n of selected){const key=n.toLocaleLowerCase('fr');if(!keys.has(key)&&confirmed.length<20){confirmed.push(n);keys.add(key);}}
       latest[name]=fillPendingPlayers(confirmed,Math.max(members.length,confirmed.length));
       expandedPlayerGroupName=name; writePlayerGroups(latest);
     };
@@ -2936,16 +2932,16 @@ function renderPlayerGroups() {
 
 let groupBankSelected = new Set();
 function updateGroupBankCount() {
-  document.getElementById('groupBankCount').textContent = groupBankSelected.size + ' / 24 joueurs sélectionnés (maximum)';
-  document.getElementById('saveGroupExact').disabled = groupBankSelected.size > 24;
-  document.querySelectorAll('#groupBankChoices input').forEach(c => c.disabled = !c.checked && groupBankSelected.size >= 24);
+  document.getElementById('groupBankCount').textContent = groupBankSelected.size + ' / 20 joueurs sélectionnés (maximum)';
+  document.getElementById('saveGroupExact').disabled = groupBankSelected.size > 20;
+  document.querySelectorAll('#groupBankChoices input').forEach(c => c.disabled = !c.checked && groupBankSelected.size >= 20);
   document.getElementById('groupBankPicker').querySelector('summary').textContent = '＋ Créer un groupe' + (groupBankSelected.size ? ' (' + groupBankSelected.size + ')' : '');
 }
 function renderGroupBank() {
   const host = document.getElementById('groupBankChoices');
   host.replaceChildren();
   const bank = getSortedBank();
-  groupBankSelected = new Set([...groupBankSelected].filter(n => bank.includes(n)).slice(0, 24));
+  groupBankSelected = new Set([...groupBankSelected].filter(n => bank.includes(n)).slice(0, 20));
   if (!bank.length) host.textContent = 'Banque vide. Utilisez Importer / Retirer des noms.';
   for (const name of bank) {
     const label = document.createElement('label');
@@ -2953,7 +2949,7 @@ function renderGroupBank() {
     const cb = document.createElement('input');
     cb.type = 'checkbox'; cb.checked = groupBankSelected.has(name);
     cb.style.cssText = 'width:20px;height:20px;flex-shrink:0;';
-    cb.onchange = () => { if (cb.checked && groupBankSelected.size >= 24) { cb.checked = false; pbAlert('Maximum ' + 24 + ' joueurs par groupe.'); return; } if (cb.checked) groupBankSelected.add(name); else groupBankSelected.delete(name); updateGroupBankCount(); };
+    cb.onchange = () => { if (cb.checked && groupBankSelected.size >= 20) { cb.checked = false; pbAlert('Maximum ' + 20 + ' joueurs par groupe.'); return; } if (cb.checked) groupBankSelected.add(name); else groupBankSelected.delete(name); updateGroupBankCount(); };
     label.append(cb, document.createTextNode(name)); host.appendChild(label);
   }
   filterGroupBank(); updateGroupBankCount();
@@ -2965,7 +2961,7 @@ function filterGroupBank() {
 function selectAllGroupBank() {
   const q = document.getElementById('groupBankSearch').value.toLocaleLowerCase('fr');
   for (const name of getSortedBank()) {
-    if (groupBankSelected.size >= 24) break;
+    if (groupBankSelected.size >= 20) break;
     if (name.toLocaleLowerCase('fr').includes(q)) groupBankSelected.add(name);
   }
   renderGroupBank();
@@ -3039,6 +3035,34 @@ function renderSavedBankNames() {
     chip.append(label, button);
     host.appendChild(chip);
   });
+}
+async function renameBankPlayer(name) {
+  const value = await pbPrompt('Modifier le nom du joueur :', name);
+  if (value === null) return;
+  const next = value.trim().replace(/\s+/g,' ');
+  if (!next || next === name) return;
+  if (/[\n,;]/.test(value.trim()) || isTemporaryPlayer(next)) { pbAlert('Entrez un nom de joueur valide.'); return; }
+  const same = n => String(n).localeCompare(next,'fr',{sensitivity:'base'})===0;
+  const old = n => playerKey(n)===playerKey(name);
+  const groups = readPlayerGroups();
+  const saved = [];
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith('pb_partage_final_v2_players_')) continue;
+    try { const names=JSON.parse(localStorage.getItem(key)); if(Array.isArray(names)) saved.push([key,names]); } catch (_) {}
+  }
+  const lists=[playerBank,activePlayers,modalPlayersList,...Object.values(groups).filter(Array.isArray),...saved.map(x=>x[1])];
+  if(lists.some(a=>a.some(old)&&a.some(n=>!old(n)&&same(n)))) { pbAlert('Ce nom existe déjà. Aucun changement effectué.'); return; }
+  // Ne pas modifier les rotations d'une séance déjà programmée.
+  const replace = a => a.map(n=>old(n)?next:n);
+  playerBank=replace(playerBank);
+  for(const k of Object.keys(groups)) if(Array.isArray(groups[k])) groups[k]=replace(groups[k]);
+  for(const [key,names] of saved) localStorage.setItem(key,JSON.stringify(replace(names)));
+  localStorage.setItem('pb_partage_final_v2_player_bank_v1',JSON.stringify(playerBank));
+  writePlayerGroups(groups);
+  if (!activeSchedule.length) { activePlayers=replace(activePlayers);modalPlayersList=replace(modalPlayersList);buildPlayersGrid();renderAll(); }
+  renderSavedBankNames();
+  setBulkMode('view');
+  if(activeSchedule.length && activePlayers.some(old)) pbAlert('Nom corrigé dans la banque et les listes enregistrées. La séance déjà programmée conserve son nom actuel.');
 }
 async function deleteBankPlayer(name) {
   if (!await pbConfirm('Supprimer définitivement « ' + name + ' » de la banque de joueurs ?\n\nLe joueur restera dans la séance actuelle s’il y participe.')) return;
@@ -3225,8 +3249,8 @@ function removePlayerSlot(index) {
 
 async function addLatePlayerSlot() {
   syncModalInputsToArray();
-  if (modalPlayersList.length >= 24) {
-    pbAlert('Maximum de 24 joueurs atteint.');
+  if (modalPlayersList.length >= 20) {
+    pbAlert('Maximum de 20 joueurs atteint.');
     return;
   }
   modalPlayersList.push(`Joueur ${modalPlayersList.length + 1}`);
@@ -3305,7 +3329,7 @@ function setBulkMode(mode) {
   document.getElementById('bulkGroupOptions').style.display = mode === 'import' ? '' : 'none';
   document.getElementById('bulkRemoveList').style.display = mode === 'remove' ? 'block' : 'none';
   if (mode === 'view') {
-    document.getElementById('bulkModeHelp').textContent = 'Liste des joueurs enregistrés dans la banque. Consultation seulement.';
+    document.getElementById('bulkModeHelp').textContent = 'Liste des joueurs enregistrés dans la banque. Utilisez Modifier pour corriger un nom.';
     const host = document.getElementById('bulkViewList');
     host.replaceChildren();
     const names = getSortedBank();
@@ -3321,7 +3345,7 @@ function setBulkMode(mode) {
       list.replaceChildren();
       const filtered = names.filter(n => norm(n).includes(norm(search.value.trim())));
       count.textContent = filtered.length + ' / ' + names.length + ' joueurs enregistrés';
-      filtered.forEach(n => { const row = document.createElement('div'); row.textContent = n; row.className = 'bank-person'; list.append(row); });
+      filtered.forEach(n => { const row = document.createElement('div'); row.className = 'bank-person'; row.style.cssText='display:flex;align-items:center;gap:8px;justify-content:space-between'; const label=document.createElement('span');label.textContent=n;const edit=document.createElement('button');edit.type='button';edit.textContent='✎ Modifier';edit.style.cssText='background:#2563eb;color:white;min-height:40px;flex-shrink:0';edit.onclick=()=>renameBankPlayer(n);row.append(label,edit);list.append(row); });
       if (!filtered.length) list.textContent = names.length ? 'Aucun résultat.' : 'Aucun nom dans la banque.';
     };
     search.oninput = render; host.append(count, search, list); render();
@@ -3382,7 +3406,7 @@ async function importBulkNames() {
   const groups = readPlayerGroups();
   if (saveGroup) {
     if (!groupName) { pbAlert('Donnez un nom au groupe.'); return; }
-    if (members.length > 24) { pbAlert('Maximum 24 joueurs par groupe. Décochez cette option pour importer uniquement dans la banque.'); return; }
+    if (members.length > 20) { pbAlert('Maximum 20 joueurs par groupe. Décochez cette option pour importer uniquement dans la banque.'); return; }
     if (Object.prototype.hasOwnProperty.call(groups, groupName) && !await pbConfirm('Remplacer le groupe « ' + groupName + ' » ?')) return;
   }
   const seen = new Set(playerBank.map(key));
@@ -3514,7 +3538,7 @@ function filterLiveRoster(){
  document.querySelectorAll("#liveDepartList label").forEach(l=>l.style.display=norm(l.textContent).includes(q)||l.querySelector("input").value==="__new__"?"flex":"none");
 }
 function updateDepartInfo(){
- const selected=selectedDepartures(), count=selected.length, limit=liveRosterAdding?24-activePlayers.length:activePlayers.length-4;
+ const selected=selectedDepartures(), count=selected.length, limit=liveRosterAdding?20-activePlayers.length:activePlayers.length-4;
  document.getElementById("liveRosterConfirm").textContent=`Confirmer (${count})`;
  document.getElementById("liveRosterConfirm").disabled=count===0;
  document.getElementById('liveDepartSummary').textContent=`Choisir les joueurs (${count} sélectionné${count>1?'s':''})`;
@@ -3525,7 +3549,7 @@ function updateDepartInfo(){
 function openLiveRoster(adding) {
   if (guardRoundReview()) return;
  if(simSnapshot || phase==='done') {pbAlert('Terminez la simulation ou préparez une nouvelle séance.');return;}
- if(adding && activePlayers.length>=24 || !adding && activePlayers.length<=4){pbAlert('La séance doit compter de 4 à 24 joueurs.');return;}
+ if(adding && activePlayers.length>=20 || !adding && activePlayers.length<=4){pbAlert('La séance doit compter de 4 à 20 joueurs.');return;}
  liveRosterAdding=adding;
  const names=adding?getSortedBank().filter(n=>!activePlayers.some(a=>playerKey(a)===playerKey(n))):activePlayers;
  document.getElementById('liveRosterName').value='';
@@ -3550,7 +3574,7 @@ function confirmLiveRoster(){
  const arrivals=liveRosterAdding?selected.map(n=>n==='__new__'?document.getElementById('liveRosterName').value.trim():n):[];
  const departures=liveRosterAdding?[]:selected;
  if(!liveRosterAdding&&(!departures.length||activePlayers.length-departures.length<4)){pbAlert('Sélectionnez les joueurs à retirer (minimum 4 joueurs restants).');return;}
- if(liveRosterAdding&&(!arrivals.length||activePlayers.length+arrivals.length>24||arrivals.some(n=>!n||activePlayers.some(a=>playerKey(a)===playerKey(n)))||new Set(arrivals.map(playerKey)).size!==arrivals.length)){pbAlert('Choisissez des noms valides, distincts et non présents (maximum 24 joueurs).');return;}
+ if(liveRosterAdding&&(!arrivals.length||activePlayers.length+arrivals.length>20||arrivals.some(n=>!n||activePlayers.some(a=>playerKey(a)===playerKey(n)))||new Set(arrivals.map(playerKey)).size!==arrivals.length)){pbAlert('Choisissez des noms valides, distincts et non présents (maximum 20 joueurs).');return;}
  const deferred=false; const idx=phase==='rest' && !mixOnlyMode ? currentRound : getRebuildStartIndex(); const immediate=false;
  if(idx>=settings.rounds && !immediate){pbAlert('Il ne reste aucune ronde à modifier.');return;}
  const old={players:activePlayers,format:currentFormat,pending:pendingCourtFormat,late:pendingLatePlayers,schedule:activeSchedule};
@@ -3745,7 +3769,7 @@ function onFixedRestChanged() {
 // Maximiser les rondes complètes, puis le temps garanti et le temps total.
 function chooseOptimizedRounds(total, rest, preferred) {
   const n = activePlayers.length;
-  const slots = 4 * Math.min(5, currentFormat.courts, Math.floor(n / 4));
+  const slots = 4 * Math.min(4, currentFormat.courts, Math.floor(n / 4));
   const waiting = n - slots;
   let best = null;
   for (let r = 1; r <= 24; r++) {
@@ -4008,7 +4032,7 @@ function openPlayerGroupsFromMain() { openPlayersModal(); }
     const count = Math.max(1, grid.children.length);
     const width = window.innerWidth;
     const tabletLayout = width > 600 && (width <= 1100 || (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches));
-    const columns = width <= 600 ? 1 : tabletLayout && count === 4 ? 2 : width <= 1100 ? Math.min(3,count) : Math.min(5,count);
+    const columns = width <= 600 ? 1 : tabletLayout && count === 4 ? 2 : width <= 1100 ? Math.min(3,count) : Math.min(4,count);
     grid.style.setProperty('--compact-cols',columns);
     document.body.classList.toggle('pb-tablet-layout',tabletLayout);
     grid.dataset.courtCount=String(count);
