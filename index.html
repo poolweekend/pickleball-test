@@ -1047,8 +1047,12 @@ body.pb-tablet-layout .bottom-bar .info-card {padding:5px}
 @media(max-width:420px){#bulkModal .bank-tabs{grid-template-columns:1fr 1fr;}#bulkModal #bulkViewMode{grid-column:1/-1;}#bulkModal #bulkSingleImport .bank-row{flex-wrap:wrap;} }
 </style>
 <style>
-#gymExit{display:none;align-self:flex-end;background:#334155;color:white;border:1px solid #64748b;border-radius:8px;padding:7px 12px;font-size:.8rem;cursor:pointer;flex-shrink:0;}
-body.gym-view #gymExit{display:block;}
+body.gym-view #gymChronoControls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;}
+body.gym-view #gymChronoExit{display:inline-block;background:#1d4ed8;color:#fff;border:1px solid #93c5fd;box-shadow:0 2px 6px #0003;}
+body.gym-view #gymChronoExit:hover{background:#1e40af;}
+body.gym-view #gymChronoExit:focus-visible{outline:3px solid #fff;outline-offset:3px;}
+#gymChronoControls button:disabled{opacity:.45;cursor:default;}
+body.mix-only-mode #gymTimerStart,body.mix-only-mode #gymTimerPause{display:none!important;}
 body.gym-view .top-bar,body.gym-view #playerStatsSection{display:none!important;}
 body.gym-view #timerBox{padding:clamp(6px,1vh,14px);gap:4px;border:2px solid #ffffff80;}
 body.gym-view #clockDisplay{font-size:clamp(3.5rem,min(18vh,23vw),12rem);font-weight:900;line-height:1;letter-spacing:.015em;font-variant-numeric:tabular-nums;text-shadow:0 3px 8px #0008;align-self:center;text-align:center;white-space:nowrap;}
@@ -1068,7 +1072,6 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
 </style>
 </head>
 <body>
-<button id="gymExit" type="button" onclick="setGymView(false)">↩ Affichage normal</button>
 
   <!-- BARRE SUPÉRIEURE -->
   <div class="top-bar">
@@ -1124,7 +1127,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
 
   <!-- COMPTE À REBOURS -->
   <div id="timerBox" class="timer-box phase-prep">
-    <div id="gymChronoControls"><button class="btn-start" onclick="startTimer()">▶ Démarrer</button><button class="btn-pause" onclick="pauseTimer()">❚❚ Pause</button><button id="gymChronoExit" onclick="setGymChrono(false)">↩ Affichage normal</button></div>
+    <div id="gymChronoControls" role="group" aria-label="Commandes du chronomètre"><button id="gymTimerStart" type="button" class="btn-start" onclick="startTimer()">▶ Démarrer</button><button id="gymTimerPause" type="button" class="btn-pause" onclick="pauseTimer()">❚❚ Pause</button><button id="gymChronoExit" type="button" onclick="exitGymDisplay()">↩ Affichage normal</button></div>
     <div class="round-nav">
       <button onclick="jumpRound(false)" title="Première ronde">⏮ Début</button>
       <button onclick="prevRound()">◀ Préc.</button>
@@ -1451,6 +1454,7 @@ let gymChronoEnabled = false;
 let phase = 'prep'; // 'warmup', 'prep', 'play', 'rest', 'done'
 let timeLeft = settings.prep;
 let timerInterval = null;
+let gymTimerStarted = false;
 let nextTimerTick = 0;
 let timerWakeLock = null;
 let wakeRequestPending = false;
@@ -2079,7 +2083,21 @@ function renderPlayerPauseStats() {
 }
 
 // AFFICHAGE PRINCIPAL
+function syncGymTimerControls(){
+  const start=document.getElementById("gymTimerStart");
+  const pause=document.getElementById("gymTimerPause");
+  const running=!!timerInterval;
+  const blocked=!!simSnapshot || rosterPauseStarted !== null;
+  start.textContent = (roundReview || (gymTimerStarted && !running && phase !== "done")) ? "▶ Reprendre" : "▶ Démarrer";
+  start.disabled = running || blocked || (phase === "done" && !roundReview);
+  pause.disabled = !running || blocked;
+}
+function exitGymDisplay(){
+  if(document.body.classList.contains("gym-view")) setGymView(false);
+  else setGymChrono(false);
+}
 function syncGymChrono(){
+ syncGymTimerControls();
  const active=gymChronoEnabled && !mixOnlyMode && !settings.unprogrammed && phase==='play';
  document.body.classList.toggle('gym-chrono',active);
  const b=document.getElementById('gymChronoEnter');
@@ -2378,6 +2396,8 @@ function startTimer() {
   initAudio();
   nextTimerTick = Date.now() + 1000;
   timerInterval = setInterval(syncTimerClock, 250);
+  gymTimerStarted = true;
+  syncGymTimerControls();
   keepTimerScreenAwake();
 }
 
@@ -2388,6 +2408,7 @@ function pauseTimer() {
   }
   nextTimerTick = 0;
   releaseTimerScreen();
+  syncGymTimerControls();
 }
 
 // Nouvelle séance : réinitialise les joueurs actifs et conserve les listes enregistrées,
@@ -2458,6 +2479,7 @@ async function confirmResetTimer() {
 }
 
 function resetTimer() {
+  gymTimerStarted = false;
   roundReview = null;
   document.getElementById("resumeReviewBtn").hidden = true;
   pauseRosterChanges=null;
@@ -4202,7 +4224,7 @@ function setGymView(active){
  const menu=document.getElementById('displayOptions');
  if(menu) menu.open=false;
  document.body.classList.toggle('gym-view',active);
- if(active) document.getElementById('gymExit').focus({preventScroll:true});
+ if(active) document.getElementById('gymChronoExit').focus({preventScroll:true});
  else document.getElementById('gymEnter').focus({preventScroll:true});
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(gymChronoEnabled)setGymChrono(false);else if(document.body.classList.contains('gym-view'))setGymView(false);}});
