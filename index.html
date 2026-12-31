@@ -1305,7 +1305,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
         </div>
         <div class="setting-item" id="standardRestSetting">
           <label for="setRestMin">Pause (minutes)</label>
-          <input type="number" id="setRestMin" min="0" max="30" step="0.5" oninput="onTimeSettingsChanged()">
+          <input type="number" id="setRestMin" min="0" max="30" step="0.25" oninput="onTimeSettingsChanged()">
         </div>
         <div class="setting-item">
           <label for="setRounds">Nombre de rondes (calcul automatique possible)</label>
@@ -1325,7 +1325,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
           </label>
           <label for="setMinOptimizePause" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;">
             Pause minimale autorisée (minutes) :
-            <input type="number" id="setMinOptimizePause" min="0" max="30" step="0.5" value="1" oninput="onTimeSettingsChanged()" style="width:75px;">
+            <input type="number" id="setMinOptimizePause" min="0" max="30" step="0.25" value="1" oninput="onTimeSettingsChanged()" style="width:75px;">
           </label>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="btn-settings" onclick="suggestOptimalPause()">💡 Suggérer la pause optimale</button>
@@ -1341,7 +1341,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
         </label>
         <div id="fixedPlayFields" style="display:none;margin-top:10px;gap:10px;align-items:center;flex-wrap:wrap;">
           <label for="setFixedTotalMinutes">Durée totale (minutes) <input id="setFixedTotalMinutes" type="number" min="1" max="720" step="1" value="120" oninput="onTimeSettingsChanged()" style="width:95px"></label>
-          <label for="setFixedRestMinutes">Pause entre les rondes (minutes) <input id="setFixedRestMinutes" type="number" min="0" max="30" step="0.5" value="2" oninput="onFixedRestChanged()" style="width:80px"></label>
+          <label for="setFixedRestMinutes">Pause entre les rondes (minutes) <input id="setFixedRestMinutes" type="number" min="0" max="30" step="0.25" value="2" oninput="onFixedRestChanged()" style="width:80px"></label>
         </div>
         <div id="fixedOptimizeFields" style="display:block;margin:10px 0 0 0;padding:10px;border:1px solid #cbd5e1;border-radius:9px;">
           <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:700;">
@@ -1351,7 +1351,7 @@ body.gym-chrono #timerBox .round-nav{width:100%;justify-content:center;flex-wrap
           <p class="auto-start-help" style="margin:6px 0;">Cochez la durée totale ci-dessus pour activer cette option. Les pauses minimales sont respectées et le temps de jeu est réparti entre les rondes, selon le nombre de joueurs et de terrains.</p>
           <div id="fixedOptimizeOptions" style="display:none;">
             <label for="setFixedMinPause">Pause minimale autorisée (minutes) :
-              <input type="number" id="setFixedMinPause" min="0" max="30" step="0.5" value="0.5" oninput="onTimeSettingsChanged()" style="width:75px;">
+              <input type="number" id="setFixedMinPause" min="0" max="30" step="0.25" value="0.5" oninput="onTimeSettingsChanged()" style="width:75px;">
             </label>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
               <button type="button" class="btn-settings" onclick="suggestFixedOptimalPause()">💡 Suggérer la pause optimale</button>
@@ -3915,7 +3915,7 @@ function suggestFixedOptimalPause() {
   const roundsAt = pause => chooseOptimizedRounds(total, pause * 60, play);
   const maximum = roundsAt(0.5);
   if (!maximum) { document.getElementById('fixedPauseSuggestion').textContent = 'Durée insuffisante pour les rondes demandées.'; return; }
-  const recommended = [2, 1.5, 1, 0.5].find(pause => roundsAt(pause) === maximum) ?? 0.5;
+  const recommended = [2, 1.75, 1.5, 1.25, 1, 0.75, 0.5].find(pause => roundsAt(pause) === maximum) ?? 0.5;
   document.getElementById('setFixedMinPause').value = recommended;
   document.getElementById('setFixedOptimize').checked = true;
   updateFixedOptimizeVisibility();
@@ -4011,7 +4011,7 @@ function suggestOptimalPause() {
   }
   // Recommander la pause la plus confortable entre 30 s et 2 min
   // sans sacrifier de ronde par rapport à la pause minimale de 30 s.
-  const choices = [2, 1.5, 1, 0.5];
+  const choices = [2, 1.75, 1.5, 1.25, 1, 0.75, 0.5];
   const recommendation = choices.find(rest => roundsAt(rest) === maxRounds) ?? 0.5;
   document.getElementById('setMinOptimizePause').value = recommendation;
   document.getElementById('setOptimizePause').checked = true;
@@ -4038,7 +4038,7 @@ function maximizePlayTimeToSession(showAlert = true) {
   const playMinutes = Math.max(1, parseInt(document.getElementById('setPlayMin').value) || 1);
   const play = playMinutes * 60;
   const autoPause = document.getElementById('setOptimizePause').checked;
-  const minimumPause = Math.max(0, Math.min(30, Math.round((parseFloat(document.getElementById('setMinOptimizePause').value) || 0) * 2) / 2));
+  const minimumPause = Math.max(0, Math.min(30, Math.round((parseFloat(document.getElementById('setMinOptimizePause').value) || 0) * 4) / 4));
   if (autoPause) document.getElementById('setRestMin').value = minimumPause;
   const rest = Math.max(0, (parseFloat(document.getElementById('setRestMin').value) || 0) * 60);
   const availableSeconds = sessionSeconds - warmup;
@@ -4084,7 +4084,7 @@ function saveSettings(keepOpen = false) {
   settings.fixedMinPause = Math.max(0, Math.min(30, Number(document.getElementById('setFixedMinPause').value) || 0));
   settings.optimizePlay = document.getElementById('setOptimizePlay').checked;
   settings.optimizePause = document.getElementById('setOptimizePause').checked;
-  settings.minOptimizePause = Math.max(0, Math.min(30, Math.round((parseFloat(document.getElementById('setMinOptimizePause').value) || 0) * 2) / 2));
+  settings.minOptimizePause = Math.max(0, Math.min(30, Math.round((parseFloat(document.getElementById('setMinOptimizePause').value) || 0) * 4) / 4));
   settings.sessionDate = document.getElementById('setSessionDate').value || getTodayISODate();
   settings.startTime = document.getElementById('setStartTime').value || '18:30';
   settings.endTime = programMode==='end' ? document.getElementById('setEndTime').value : '';
