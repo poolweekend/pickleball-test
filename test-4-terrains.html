@@ -1767,6 +1767,83 @@ function previewPlayerFormat() {
   if (el) el.textContent = `Format proposé : ${fmt.label}`;
 }
 
+// Diversifier les attentes par échanges entre rondes futures, sans modifier
+// les nombres de pauses individuels ni dégrader leur équilibre en cours de séance.
+function diversifyWaitingGroups(groups, startIdx, initialCounts) {
+  if (groups.length < 2 || !groups.slice(startIdx).some(g => g.length > 1)) return;
+  const groupKey = names => JSON.stringify([...names].sort());
+  const keysFor = names => {
+    if (names.length < 2) return [];
+    const keys = ['g:' + groupKey(names)];
+    for (let i = 0; i < names.length; i++) {
+      for (let j = i + 1; j < names.length; j++) keys.push('p:' + groupKey([names[i], names[j]]));
+    }
+    return keys;
+  };
+  const history = new Map();
+  groups.forEach(g => keysFor(g).forEach(k => history.set(k, (history.get(k) || 0) + 1)));
+  const prefix = [];
+  let counts = new Map(Object.entries(initialCounts));
+  for (let i = startIdx; i < groups.length; i++) {
+    groups[i].forEach(n => counts.set(n, (counts.get(n) || 0) + 1));
+    prefix[i] = new Map(counts);
+  }
+  // Une répétition de groupe complet est prioritaire; ensuite, répartir les
+  // paires répétées (une paire vue trois fois coûte plus que deux fois).
+  const penalty = n => n * (n - 1) / 2;
+  const last = groups.length - 1;
+  for (let pass = 0; pass < 8; pass++) {
+    let changed = false;
+    for (let i = startIdx; i < last; i++) {
+      for (let j = i + 1; j <= last; j++) {
+        for (let a = 0; a < groups[i].length; a++) {
+          for (let b = 0; b < groups[j].length; b++) {
+            const x = groups[i][a], y = groups[j][b];
+            if (groups[i].includes(y) || groups[j].includes(x)) continue;
+            // L'échange déplace une pause de x à y entre i et j.
+            // Autoriser seulement les échanges qui ne dégradent pas l'équité
+            // à chaque étape, y compris avec l'historique des retardataires.
+            let fair = true;
+            for (let k = i; k < j; k++) {
+              if ((prefix[k].get(x) || 0) <= (prefix[k].get(y) || 0)) { fair = false; break; }
+            }
+            if (!fair) continue;
+            const gi = [...groups[i]], gj = [...groups[j]];
+            gi[a] = y; gj[b] = x;
+            const at = k => k === i ? gi : k === j ? gj : groups[k];
+            // Les rondes 1 et finale sont aussi considérées comme voisines.
+            const valid = k => {
+              const prev = at((k + last) % groups.length);
+              const next = at((k + 1) % groups.length);
+              return at(k).every(n => !prev.includes(n) && !next.includes(n));
+            };
+            if (!valid(i) || !valid(j)) continue;
+            const delta = new Map();
+            for (const g of [groups[i], groups[j]]) keysFor(g).forEach(k => delta.set(k, (delta.get(k) || 0) - 1));
+            for (const g of [gi, gj]) keysFor(g).forEach(k => delta.set(k, (delta.get(k) || 0) + 1));
+            let groupCost = 0, pairCost = 0;
+            delta.forEach((d, k) => {
+              const old = history.get(k) || 0;
+              const change = penalty(old + d) - penalty(old);
+              if (k.startsWith('g:')) groupCost += change;
+              else pairCost += change;
+            });
+            if (groupCost > 0 || (groupCost === 0 && pairCost >= 0)) continue;
+            groups[i] = gi; groups[j] = gj;
+            delta.forEach((d, k) => history.set(k, (history.get(k) || 0) + d));
+            for (let k = i; k < j; k++) {
+              prefix[k].set(x, prefix[k].get(x) - 1);
+              prefix[k].set(y, (prefix[k].get(y) || 0) + 1);
+            }
+            changed = true;
+          }
+        }
+      }
+    }
+    if (!changed) break;
+  }
+}
+
 // GÉNÉRATEUR DE ROTATIONS ÉQUILIBRÉES À PARTIR DE startIdx
 function rebuildScheduleFromRound(startIdx, silent = false) {
   const totalRounds = settings.unprogrammed && !mixOnlyMode ? 1 : settings.rounds;
@@ -1831,12 +1908,16 @@ function rebuildScheduleFromRound(startIdx, silent = false) {
     });
   }
 
+  // Construire d'abord le calendrier de pauses avec les règles existantes.
+  // Puis diversifier uniquement les groupes futurs, à équité inchangée.
+  const initialCounts = {...waitCounts};
+  const waitingGroups = newSchedule.map(rnd => rnd.waiting);
   for (let r = startIdx; r < totalRounds; r++) {
     // Règle stricte : un joueur en attente à la ronde précédente
     // ne peut jamais être remis en attente à la ronde suivante.
     // Les joueurs qui attendent dès la ronde 1 doivent jouer la dernière ronde.
     // Cette contrainte s'applique aussi lors d'un recalcul partiel du calendrier.
-    const firstRoundWaiting = new Set((newSchedule[0] && newSchedule[0].waiting) || []);
+    const firstRoundWaiting = new Set(waitingGroups[0] || []);
     const isLastRound = r === totalRounds - 1 && totalRounds > 1;
     const eligible = players.filter(name =>
       lastWaited[name] !== r - 1 && (!isLastRound || !firstRoundWaiting.has(name))
@@ -1863,6 +1944,12 @@ function rebuildScheduleFromRound(startIdx, silent = false) {
       waitCounts[name]++;
       lastWaited[name] = r;
     });
+    waitingGroups.push(waiting);
+  }
+  diversifyWaitingGroups(waitingGroups, startIdx, initialCounts);
+
+  for (let r = startIdx; r < totalRounds; r++) {
+    const waiting = waitingGroups[r];
     const playing = players.filter(name => !waiting.includes(name));
 
 
